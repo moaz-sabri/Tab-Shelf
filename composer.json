@@ -2,7 +2,7 @@
   "name": "foundation/p-009-tab-shelf",
   "description": "Tab Shelf",
   "type": "project",
-  "license": "MIT",
+  "license": "proprietary",
   "require": {
     "ext-mbstring": "*",
     "ext-pdo": "*",

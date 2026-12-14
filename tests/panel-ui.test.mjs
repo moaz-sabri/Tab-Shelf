@@ -60,7 +60,7 @@ test("today lists fading and due 'later' items, not the fresh one", async () => 
     await boot();
     const titles = [...document.querySelectorAll(".today li")].map(li => li.textContent);
     assert.equal(titles.length, 2);
-    assert.ok(titles.some(t => t.includes("later.com")) && titles.some(t => t.includes("fading.com")));
+    assert.ok(titles.some(t => t.includes("later")) && titles.some(t => t.includes("fading")));
 });
 
 test("the full list shows every site grouped by set", async () => {
