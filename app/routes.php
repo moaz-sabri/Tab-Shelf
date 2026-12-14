@@ -1,0 +1,35 @@
+<?php
+// Every route of the app. Handlers: [Controller::class, 'method'].
+declare(strict_types=1);
+
+use App\Controllers\{AuthController, PageController, SyncController};
+use App\Core\{Request, Response, Router, Schema};
+use App\Middleware\{Cors, Localize, RequireAuth};
+
+return static function (Router $r): void {
+    Schema::ensureOnce();   // builds the tables from database/schema.sql on the first request (no SSH needed)
+
+    $r->notFound(fn (Request $req): Response => $req->wantsJson()
+        ? Response::error('not_found', '', 404)
+        : Response::view('pages/error', ['status' => 404, 'code' => 'not_found'], 404));
+
+    $r->group('', [Localize::class], function (Router $r): void {
+        $r->get('/', [PageController::class, 'show']);
+
+        // Optional account (sync between browsers and devices). Accounts live in MS.
+        $r->get('/auth/login', [AuthController::class, 'login']);
+        $r->get('/auth/callback', [AuthController::class, 'callback']);
+
+        // The extension's API: Bearer token, answered with CORS headers for extension origins.
+        $r->group('/api', [Cors::class], function (Router $r): void {
+            foreach (['/sync', '/auth/me', '/auth/logout'] as $path) {
+                $r->add('OPTIONS', $path, [Cors::class, 'preflight']);
+            }
+            $r->get('/auth/me', [AuthController::class, 'me']);
+            $r->post('/auth/logout', [AuthController::class, 'logout']);
+            $r->group('', [RequireAuth::class], function (Router $r): void {
+                $r->post('/sync', [SyncController::class, 'sync']);
+            });
+        });
+    });
+};
